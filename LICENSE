@@ -1,0 +1,37 @@
+Copyright (c) 2026 Javier Otero
+
+This repository contains two kinds of material with different terms.
+
+1. Source code
+   The HTML structure, CSS, JavaScript and Cloudflare Pages Functions in this
+   repository are licensed under the MIT License (below). You may reuse them,
+   for example as a starting point for your own site.
+
+2. Personal content: all rights reserved
+   The written content (biography, work experience, project descriptions and
+   any other text about Javier Otero) and all images in the assets/ directory,
+   including the photographs, are NOT covered by the MIT License. They may not
+   be copied, modified or redistributed without prior written permission.
+   If you reuse the code, replace this content with your own.
+
+-------------------------------------------------------------------------------
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of the source code covered by section 1 above (the "Software"), to deal in the
+Software without restriction, including without limitation the rights to use,
+copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the
+Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -21,3 +21,7 @@ Plain HTML and CSS, no build step, hosted on Cloudflare Pages. Every push to `ma
 python3 -m http.server 8000
 ```
 
+
+## License
+
+The code is MIT-licensed; the personal content (texts and photos) is all rights reserved. See [LICENSE](LICENSE).
