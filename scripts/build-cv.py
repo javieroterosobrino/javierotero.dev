@@ -10,10 +10,16 @@ Outputs (served from /cv/):
 
 PDFs are printed with headless Google Chrome (no other dependencies). Edit the HTML in
 cv-src/, run this script and commit the results.
+
+    python3 scripts/build-cv.py --private
+
+Builds the same four PDFs with email and phone, read from cv-private.json, into private/.
+Both are git-ignored, so this version is never committed or deployed.
 """
 from __future__ import annotations
 
 import html
+import json
 import re
 import shutil
 import subprocess
@@ -25,6 +31,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "cv-src"
 OUT = ROOT / "cv"
+PRIVATE_OUT = ROOT / "private"
+PRIVATE_DATA = ROOT / "cv-private.json"
+MARKER = "<!--PRIVATE-CONTACT-->"
 CHROME_CANDIDATES = [
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     "/Applications/Chromium.app/Contents/MacOS/Chromium",
@@ -115,9 +124,42 @@ def write_markdown(source: Path, target: Path, lang: str) -> None:
     print(f"  {target.relative_to(ROOT)}")
 
 
+def private_contact(source: str, data: dict[str, str]) -> str:
+    """Markup that replaces the PRIVATE-CONTACT marker for one source file."""
+    email, phone = html.escape(data["email"]), html.escape(data["phone"])
+    tel = re.sub(r"[^\d+]", "", data["phone"])
+    phone_label = "Teléfono" if source.endswith("-es.html") else "Phone"
+    if source.startswith("visual-"):
+        return (f'<li><span class="k">Email</span><a class="v" href="mailto:{email}">{email}</a></li>\n'
+                f'      <li><span class="k">{phone_label}</span><a class="v" href="tel:{tel}">{phone}</a></li>')
+    return f"Email: {email} · {phone_label}: {phone} · "
+
+
+def build_private(chrome: str) -> None:
+    if not PRIVATE_DATA.exists():
+        sys.exit(f'Create {PRIVATE_DATA.name} with {{"email": "...", "phone": "..."}} first (it is git-ignored).')
+    data = json.loads(PRIVATE_DATA.read_text(encoding="utf-8"))
+    PRIVATE_OUT.mkdir(exist_ok=True)
+    print("Private PDF (not committed, not deployed):")
+    for source, target in PDFS.items():
+        text = (SRC / source).read_text(encoding="utf-8")
+        if text.count(MARKER) != 1:
+            sys.exit(f"{source} must contain exactly one {MARKER}")
+        # Rendered next to the original so relative CSS and image paths keep working.
+        temp = SRC / f".private-{source}"
+        try:
+            temp.write_text(text.replace(MARKER, private_contact(source, data)), encoding="utf-8")
+            print_pdf(chrome, temp, PRIVATE_OUT / target.replace(".pdf", "-private.pdf"))
+        finally:
+            temp.unlink(missing_ok=True)
+
+
 def main() -> None:
-    OUT.mkdir(exist_ok=True)
     chrome = find_chrome()
+    if "--private" in sys.argv[1:]:
+        build_private(chrome)
+        return
+    OUT.mkdir(exist_ok=True)
     print("PDF:")
     for source, target in PDFS.items():
         print_pdf(chrome, SRC / source, OUT / target)

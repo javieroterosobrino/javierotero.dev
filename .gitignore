@@ -1,2 +1,7 @@
 .DS_Store
 .claude/
+
+# Private CV: personal contact data and the PDFs that contain it never leave this machine
+cv-private.json
+private/
+cv-src/.private-*

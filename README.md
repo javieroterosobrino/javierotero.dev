@@ -41,3 +41,14 @@ Edit the sources, then rebuild (needs Google Chrome, nothing else):
 ```bash
 python3 scripts/build-cv.py
 ```
+
+### Private version (email and phone)
+
+For applications sent directly to a company, build the same PDFs with contact details:
+
+```bash
+python3 scripts/build-cv.py --private
+```
+
+It reads `cv-private.json` (`{"email": "...", "phone": "..."}`) and writes to `private/`. Both are
+git-ignored, so the private PDFs are never committed or deployed.
