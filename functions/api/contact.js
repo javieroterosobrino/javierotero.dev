@@ -15,18 +15,43 @@ const LIMITS = { name: 100, email: 254, message: 5000 };
 const MIN_MESSAGE = 10;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export async function onRequestPost({ request, env }) {
-  const missing = ['TURNSTILE_SECRET_KEY', 'RESEND_API_KEY', 'CONTACT_TO'].filter((k) => !env[k]);
-  if (missing.length) {
-    console.error('Contact form misconfigured, missing:', missing.join(', '));
-    return reply(500, 'El formulario no está disponible ahora mismo. Escríbeme por LinkedIn.');
-  }
+const MESSAGES = {
+  es: {
+    unavailable: 'El formulario no está disponible ahora mismo. Escríbeme por LinkedIn.',
+    badRequest: 'Petición no válida.',
+    missing: 'Rellena todos los campos.',
+    tooLong: 'Algún campo es demasiado largo.',
+    email: 'El email no parece válido.',
+    short: 'El mensaje es demasiado corto.',
+    robot: 'No se ha podido verificar que no eres un robot. Inténtalo de nuevo.',
+    failed: 'No se ha podido enviar el mensaje. Inténtalo más tarde o escríbeme por LinkedIn.',
+  },
+  en: {
+    unavailable: "The form isn't available right now. Please message me on LinkedIn.",
+    badRequest: 'Invalid request.',
+    missing: 'Please fill in every field.',
+    tooLong: 'One of the fields is too long.',
+    email: "That email address doesn't look right.",
+    short: 'The message is too short.',
+    robot: "We couldn't verify that you're not a robot. Please try again.",
+    failed: "The message couldn't be sent. Please try again later or message me on LinkedIn.",
+  },
+};
 
+export async function onRequestPost({ request, env }) {
   let form;
   try {
     form = await request.formData();
   } catch {
-    return reply(400, 'Petición no válida.');
+    return reply(400, MESSAGES.es.badRequest);
+  }
+  const lang = field(form, 'lang') === 'en' ? 'en' : 'es';
+  const t = MESSAGES[lang];
+
+  const missing = ['TURNSTILE_SECRET_KEY', 'RESEND_API_KEY', 'CONTACT_TO'].filter((k) => !env[k]);
+  if (missing.length) {
+    console.error('Contact form misconfigured, missing:', missing.join(', '));
+    return reply(500, t.unavailable);
   }
 
   // Honeypot: real people never see or fill this field.
@@ -38,22 +63,22 @@ export async function onRequestPost({ request, env }) {
   const email = oneLine(field(form, 'email'));
   const message = field(form, 'message').trim();
 
-  if (!name || !email || !message) return reply(400, 'Rellena todos los campos.');
+  if (!name || !email || !message) return reply(400, t.missing);
   if (name.length > LIMITS.name || email.length > LIMITS.email || message.length > LIMITS.message) {
-    return reply(400, 'Algún campo es demasiado largo.');
+    return reply(400, t.tooLong);
   }
-  if (!EMAIL_RE.test(email)) return reply(400, 'El email no parece válido.');
-  if (message.length < MIN_MESSAGE) return reply(400, 'El mensaje es demasiado corto.');
+  if (!EMAIL_RE.test(email)) return reply(400, t.email);
+  if (message.length < MIN_MESSAGE) return reply(400, t.short);
 
   const human = await verifyTurnstile(
     env.TURNSTILE_SECRET_KEY,
     field(form, 'cf-turnstile-response'),
     request.headers.get('CF-Connecting-IP'),
   );
-  if (!human) return reply(403, 'No se ha podido verificar que no eres un robot. Inténtalo de nuevo.');
+  if (!human) return reply(403, t.robot);
 
-  const sent = await sendEmail(env, { name, email, message, ip: request.headers.get('CF-Connecting-IP') });
-  if (!sent) return reply(502, 'No se ha podido enviar el mensaje. Inténtalo más tarde o escríbeme por LinkedIn.');
+  const sent = await sendEmail(env, { name, email, message, lang, ip: request.headers.get('CF-Connecting-IP') });
+  if (!sent) return reply(502, t.failed);
 
   return reply(200, null);
 }
@@ -75,7 +100,7 @@ async function verifyTurnstile(secret, token, ip) {
   }
 }
 
-async function sendEmail(env, { name, email, message, ip }) {
+async function sendEmail(env, { name, email, message, lang, ip }) {
   const text = [
     `Nombre: ${name}`,
     `Email: ${email}`,
@@ -83,7 +108,7 @@ async function sendEmail(env, { name, email, message, ip }) {
     message,
     '',
     '—',
-    `Enviado desde el formulario de https://www.javierotero.dev${ip ? ` (IP ${ip})` : ''}`,
+    `Enviado desde el formulario de https://www.javierotero.dev${lang === 'en' ? '/en/' : '/'}${ip ? ` (IP ${ip})` : ''}`,
   ].join('\n');
 
   try {

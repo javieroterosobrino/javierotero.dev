@@ -6,6 +6,30 @@
   const status = document.getElementById('form-status');
   const button = form.querySelector('button[type="submit"]');
   const TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+  const T = {
+    es: {
+      missing: 'Rellena todos los campos.',
+      email: 'El email no parece válido.',
+      short: 'El mensaje es demasiado corto.',
+      check: 'Revisa los campos marcados.',
+      turnstile: 'Espera un momento a que termine la verificación antispam.',
+      sending: 'Enviando…',
+      sent: '¡Mensaje enviado! Te responderé lo antes posible.',
+      failed: 'No se ha podido enviar el mensaje. Inténtalo más tarde.',
+      network: 'Error de conexión. Revisa tu conexión e inténtalo de nuevo.',
+    },
+    en: {
+      missing: 'Please fill in every field.',
+      email: "That email address doesn't look right.",
+      short: 'The message is too short.',
+      check: 'Please check the highlighted fields.',
+      turnstile: 'Give the anti-spam check a moment to finish.',
+      sending: 'Sending…',
+      sent: "Message sent! I'll get back to you as soon as I can.",
+      failed: "The message couldn't be sent. Please try again later.",
+      network: 'Connection error. Check your connection and try again.',
+    },
+  }[document.documentElement.lang === 'en' ? 'en' : 'es'];
 
   let turnstileRequested = false;
   const loadTurnstile = () => {
@@ -44,14 +68,14 @@
     for (const el of form.querySelectorAll('input[required], textarea[required]')) {
       if (!el.checkValidity()) {
         el.focus();
-        if (el.validity.valueMissing) return 'Rellena todos los campos.';
-        if (el.type === 'email') return 'El email no parece válido.';
-        if (el.validity.tooShort) return 'El mensaje es demasiado corto.';
-        return 'Revisa los campos marcados.';
+        if (el.validity.valueMissing) return T.missing;
+        if (el.type === 'email') return T.email;
+        if (el.validity.tooShort) return T.short;
+        return T.check;
       }
     }
     if (!form.querySelector('[name="cf-turnstile-response"]')?.value) {
-      return 'Espera un momento a que termine la verificación antispam.';
+      return T.turnstile;
     }
     return null;
   };
@@ -65,7 +89,7 @@
     }
 
     button.disabled = true;
-    setStatus('Enviando…');
+    setStatus(T.sending);
     try {
       const res = await fetch(form.action, {
         method: 'POST',
@@ -75,12 +99,12 @@
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
         form.reset();
-        setStatus('¡Mensaje enviado! Te responderé lo antes posible.', 'ok');
+        setStatus(T.sent, 'ok');
       } else {
-        setStatus(data.error || 'No se ha podido enviar el mensaje. Inténtalo más tarde.', 'error');
+        setStatus(data.error || T.failed, 'error');
       }
     } catch {
-      setStatus('Error de conexión. Revisa tu conexión e inténtalo de nuevo.', 'error');
+      setStatus(T.network, 'error');
     } finally {
       button.disabled = false;
       // Turnstile tokens are single-use: get a fresh one for the next attempt.

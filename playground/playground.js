@@ -1,9 +1,95 @@
 // Dispatcher Lab playground: sends the configuration and test requests to the Dispatcher Lab
 // API (Spring Boot native on AWS Lambda) and renders the verdict and rule trace.
+// Works in Spanish and English (from <html lang>); the API answers in the same language.
 // All user input is rendered with textContent, never as HTML.
 (() => {
   const API = 'https://3jrtxdbhne5b6mtnx3iwkjpk2i0vqvcw.lambda-url.eu-north-1.on.aws';
   const MAX_REQUESTS = 50;
+  const LANG = document.documentElement.lang === 'en' ? 'en' : 'es';
+
+  const STRINGS = {
+    es: {
+      goToLine: (n) => `Ir a la línea ${n}`,
+      line: (n) => `línea ${n}`,
+      decomp: ['método', 'path', 'selectores', 'extensión', 'sufijo', 'query'],
+      traceHead: ['Regla', 'Tipo', 'Condiciones (patrón ← valor de la petición)', '¿Coincide?'],
+      empty: '(vacío)',
+      noConditions: 'sin condiciones (coincide siempre)',
+      decides: '✓ decide',
+      invalidRequest: 'Petición no válida',
+      decidedBy: 'Decide ',
+      lastMatch: (type) => ` (${type}), la última regla que coincide.`,
+      noMatchA: 'Ninguna regla coincide, así que Dispatcher la ',
+      noMatchB: 'deja pasar por defecto',
+      noMatchC: '. Empieza el filtro con un deny de todo.',
+      showTrace: (n) => `Ver las ${n} reglas evaluadas`,
+      allowed: '✓ Permitida',
+      denied: '⛔ Bloqueada',
+      rules: ' reglas',
+      inFarm: ' en la farm ',
+      allowedCount: ' permitidas',
+      deniedCount: ' bloqueadas',
+      diagnostics: 'Avisos sobre la configuración',
+      severity: { ERROR: 'Error', WARNING: 'Aviso', INFO: 'Info' },
+      apiUp: 'API lista',
+      apiDown: 'API no disponible',
+      needConfig: 'Pega una configuración de Dispatcher.',
+      needRequest: 'Añade al menos una petición.',
+      tooMany: (n) => `Máximo ${n} peticiones por evaluación.`,
+      tooLongRequest: 'Alguna petición supera los 2048 caracteres.',
+      evaluating: 'Evaluando…',
+      evaluatingCold: 'Evaluando… (la primera llamada puede tardar un par de segundos)',
+      syntax: (l, c, d) => `Error de sintaxis en la línea ${l}, columna ${c}: ${d}`,
+      rateLimited: 'Demasiadas evaluaciones seguidas. Espera un minuto y vuelve a probar.',
+      apiError: (s) => `La API respondió con un error (${s}).`,
+      network: 'No se ha podido contactar con la API. Revisa tu conexión e inténtalo de nuevo.',
+      copied: 'Enlace copiado: incluye tu configuración y tus peticiones.',
+      copyFailed: 'No se ha podido copiar el enlace; cópialo de la barra de direcciones.',
+      loaded: 'Configuración cargada desde el enlace.',
+      badLink: 'El enlace no es válido; se ha cargado un ejemplo.',
+    },
+    en: {
+      goToLine: (n) => `Go to line ${n}`,
+      line: (n) => `line ${n}`,
+      decomp: ['method', 'path', 'selectors', 'extension', 'suffix', 'query'],
+      traceHead: ['Rule', 'Type', 'Conditions (pattern ← request value)', 'Match?'],
+      empty: '(empty)',
+      noConditions: 'no conditions (always matches)',
+      decides: '✓ decides',
+      invalidRequest: 'Invalid request',
+      decidedBy: 'Decided by ',
+      lastMatch: (type) => ` (${type}), the last rule that matches.`,
+      noMatchA: 'No rule matches, so Dispatcher ',
+      noMatchB: 'lets it through by default',
+      noMatchC: '. Start the filter with a deny-all rule.',
+      showTrace: (n) => `Show all ${n} evaluated rules`,
+      allowed: '✓ Allowed',
+      denied: '⛔ Blocked',
+      rules: ' rules',
+      inFarm: ' in farm ',
+      allowedCount: ' allowed',
+      deniedCount: ' blocked',
+      diagnostics: 'Configuration warnings',
+      severity: { ERROR: 'Error', WARNING: 'Warning', INFO: 'Info' },
+      apiUp: 'API ready',
+      apiDown: 'API unavailable',
+      needConfig: 'Paste a Dispatcher configuration.',
+      needRequest: 'Add at least one request.',
+      tooMany: (n) => `At most ${n} requests per evaluation.`,
+      tooLongRequest: 'A request is longer than 2048 characters.',
+      evaluating: 'Evaluating…',
+      evaluatingCold: 'Evaluating… (the first call may take a couple of seconds)',
+      syntax: (l, c, d) => `Syntax error on line ${l}, column ${c}: ${d}`,
+      rateLimited: 'Too many evaluations in a row. Wait a minute and try again.',
+      apiError: (s) => `The API returned an error (${s}).`,
+      network: "Couldn't reach the API. Check your connection and try again.",
+      copied: 'Link copied: it includes your configuration and requests.',
+      copyFailed: "Couldn't copy the link; copy it from the address bar.",
+      loaded: 'Configuration loaded from the link.',
+      badLink: 'The link is not valid; an example was loaded instead.',
+    },
+  };
+  const T = STRINGS[LANG];
 
   const PRESETS = {
     publish: {
@@ -98,6 +184,11 @@ POST /system/console/bundles`,
     status.className = 'pg-status' + (kind ? ' is-' + kind : '');
   };
 
+  const setApi = (up) => {
+    apiStatus.dataset.state = up ? 'up' : 'down';
+    apiStatus.textContent = up ? T.apiUp : T.apiDown;
+  };
+
   /** Selects a 1-based line in the configuration textarea and scrolls it into view. */
   const goToLine = (line, column) => {
     const lines = config.value.split('\n');
@@ -144,26 +235,18 @@ POST /system/console/bundles`,
   // ---------- rendering ----------
 
   const verdictBadge = (allowed) =>
-    el('span', { class: 'verdict ' + (allowed ? 'is-allow' : 'is-deny') }, allowed ? '✓ Permitida' : '⛔ Bloqueada');
+    el('span', { class: 'verdict ' + (allowed ? 'is-allow' : 'is-deny') }, allowed ? T.allowed : T.denied);
 
   const ruleLink = (rule, line) =>
-    el('button', { type: 'button', class: 'rule-link', title: `Ir a la línea ${line}`, onclick: () => goToLine(line) }, rule, el('span', { class: 'muted' }, ` · línea ${line}`));
+    el('button', { type: 'button', class: 'rule-link', title: T.goToLine(line), onclick: () => goToLine(line) }, rule, el('span', { class: 'muted' }, ` · ${T.line(line)}`));
 
   const renderDecomposition = (req) => {
-    const rows = [
-      ['método', req.method],
-      ['path', req.path],
-      ['selectores', req.selectors.length ? req.selectors.join('.') : '—'],
-      ['extensión', req.extension || '—'],
-      ['sufijo', req.suffix || '—'],
-      ['query', req.query || '—'],
-    ];
-    return el('dl', { class: 'decomp' }, rows.map(([k, v]) => el('div', {}, el('dt', { text: k }), el('dd', {}, el('code', { text: v })))));
+    const values = [req.method, req.path, req.selectors.length ? req.selectors.join('.') : '—', req.extension || '—', req.suffix || '—', req.query || '—'];
+    return el('dl', { class: 'decomp' }, T.decomp.map((label, i) => el('div', {}, el('dt', { text: label }), el('dd', {}, el('code', { text: values[i] })))));
   };
 
   const renderTrace = (filter) => {
-    const table = el('table', { class: 'trace' },
-      el('thead', {}, el('tr', {}, el('th', { text: 'Regla' }), el('th', { text: 'Tipo' }), el('th', { text: 'Condiciones (patrón ← valor de la petición)' }), el('th', { text: '¿Coincide?' }))));
+    const table = el('table', { class: 'trace' }, el('thead', {}, el('tr', {}, T.traceHead.map((h) => el('th', { text: h })))));
     const body = el('tbody');
     for (const rule of filter.trace) {
       const deciding = rule.rule === filter.decidingRule && rule.line === filter.decidingRuleLine;
@@ -171,14 +254,14 @@ POST /system/console/bundles`,
         ? rule.conditions.map((c) => el('div', { class: 'cond ' + (c.matched ? 'ok' : 'ko') },
             el('code', { text: c.property }), ' ',
             el('code', { class: 'pattern', text: c.kind === 'regex' ? `'${c.pattern}'` : `"${c.pattern}"` }),
-            ' ← ', el('code', { class: 'actual', text: c.actual === '' ? '(vacío)' : c.actual }),
+            ' ← ', el('code', { class: 'actual', text: c.actual === '' ? T.empty : c.actual }),
             el('span', { class: 'mark', text: c.matched ? ' ✓' : ' ✗' })))
-        : el('span', { class: 'muted', text: 'sin condiciones (coincide siempre)' });
+        : el('span', { class: 'muted', text: T.noConditions });
       body.append(el('tr', { class: (rule.matched ? 'matched' : 'unmatched') + (deciding ? ' deciding' : '') },
         el('td', {}, ruleLink(rule.rule, rule.line)),
         el('td', {}, el('span', { class: 'type type-' + rule.type.toLowerCase(), text: rule.type.toLowerCase() })),
         el('td', {}, conds),
-        el('td', { class: 'match' }, rule.matched ? (deciding ? '✓ decide' : '✓') : '—')));
+        el('td', { class: 'match' }, rule.matched ? (deciding ? T.decides : '✓') : '—')));
     }
     table.append(body);
     return el('div', { class: 'trace-wrap' }, table);
@@ -187,14 +270,14 @@ POST /system/console/bundles`,
   const renderOutcome = (outcome, index) => {
     if (outcome.error) {
       return el('article', { class: 'outcome card is-invalid' },
-        el('header', { class: 'outcome-head' }, el('code', { class: 'req', text: outcome.input }), el('span', { class: 'verdict is-invalid', text: 'Petición no válida' })),
+        el('header', { class: 'outcome-head' }, el('code', { class: 'req', text: outcome.input }), el('span', { class: 'verdict is-invalid', text: T.invalidRequest })),
         el('p', { class: 'muted', text: outcome.error }));
     }
     const f = outcome.filter;
     const why = f.decidingRule
-      ? el('p', { class: 'why' }, 'Decide ', ruleLink(f.decidingRule, f.decidingRuleLine), ` (${f.allowed ? 'allow' : 'deny'}), la última regla que coincide.`)
-      : el('p', { class: 'why warn' }, 'Ninguna regla coincide, así que Dispatcher la ', el('strong', { text: 'deja pasar por defecto' }), '. Empieza el filtro con un deny de todo.');
-    const details = el('details', { class: 'trace-details' }, el('summary', { text: `Ver las ${f.trace.length} reglas evaluadas` }), renderTrace(f));
+      ? el('p', { class: 'why' }, T.decidedBy, ruleLink(f.decidingRule, f.decidingRuleLine), T.lastMatch(f.allowed ? 'allow' : 'deny'))
+      : el('p', { class: 'why warn' }, T.noMatchA, el('strong', { text: T.noMatchB }), T.noMatchC);
+    const details = el('details', { class: 'trace-details' }, el('summary', { text: T.showTrace(f.trace.length) }), renderTrace(f));
     if (index === 0) details.open = true;
     return el('article', { class: 'outcome card' },
       el('header', { class: 'outcome-head' }, el('code', { class: 'req', text: `${outcome.request.method} ${outcome.input.replace(/^[A-Za-z]+\s+/, '')}` }), verdictBadge(f.allowed)),
@@ -206,16 +289,16 @@ POST /system/console/bundles`,
     const allowed = report.results.filter((r) => r.filter?.allowed).length;
     const denied = report.results.filter((r) => r.filter && !r.filter.allowed).length;
     results.append(el('div', { class: 'summary' },
-      el('span', {}, el('strong', { text: report.ruleCount }), ' reglas', report.farm ? [' en la farm ', el('code', { text: report.farm })] : ''),
-      el('span', { class: 'sum-allow' }, el('strong', { text: allowed }), ' permitidas'),
-      el('span', { class: 'sum-deny' }, el('strong', { text: denied }), ' bloqueadas')));
+      el('span', {}, el('strong', { text: report.ruleCount }), T.rules, report.farm ? [T.inFarm, el('code', { text: report.farm })] : ''),
+      el('span', { class: 'sum-allow' }, el('strong', { text: allowed }), T.allowedCount),
+      el('span', { class: 'sum-deny' }, el('strong', { text: denied }), T.deniedCount)));
 
     if (report.diagnostics.length) {
       results.append(el('div', { class: 'diagnostics card' },
-        el('h2', { text: 'Avisos sobre la configuración' }),
+        el('h2', { text: T.diagnostics }),
         el('ul', {}, report.diagnostics.map((d) => el('li', { class: 'diag diag-' + d.severity.toLowerCase() },
-          el('span', { class: 'sev', text: { ERROR: 'Error', WARNING: 'Aviso', INFO: 'Info' }[d.severity] || d.severity }),
-          d.line ? el('button', { type: 'button', class: 'rule-link', onclick: () => goToLine(d.line) }, `línea ${d.line}`) : null,
+          el('span', { class: 'sev', text: T.severity[d.severity] || d.severity }),
+          d.line ? el('button', { type: 'button', class: 'rule-link', onclick: () => goToLine(d.line) }, T.line(d.line)) : null,
           el('span', { text: d.message }))))));
     }
     report.results.forEach((o, i) => results.append(renderOutcome(o, i)));
@@ -226,50 +309,46 @@ POST /system/console/bundles`,
   const wake = async () => {
     try {
       const res = await fetch(API + '/api/v1/ping', { cache: 'no-store' });
-      apiStatus.dataset.state = res.ok ? 'up' : 'down';
-      apiStatus.textContent = res.ok ? 'API lista' : 'API no disponible';
+      setApi(res.ok);
     } catch {
-      apiStatus.dataset.state = 'down';
-      apiStatus.textContent = 'API no disponible';
+      setApi(false);
     }
   };
 
   const evaluate = async () => {
     const reqs = requestLines();
-    if (!config.value.trim()) return setStatus('Pega una configuración de Dispatcher.', 'error');
-    if (!reqs.length) return setStatus('Añade al menos una petición.', 'error');
-    if (reqs.length > MAX_REQUESTS) return setStatus(`Máximo ${MAX_REQUESTS} peticiones por evaluación.`, 'error');
-    if (reqs.some((r) => r.length > 2048)) return setStatus('Alguna petición supera los 2048 caracteres.', 'error');
+    if (!config.value.trim()) return setStatus(T.needConfig, 'error');
+    if (!reqs.length) return setStatus(T.needRequest, 'error');
+    if (reqs.length > MAX_REQUESTS) return setStatus(T.tooMany(MAX_REQUESTS), 'error');
+    if (reqs.some((r) => r.length > 2048)) return setStatus(T.tooLongRequest, 'error');
 
     runBtn.disabled = true;
-    setStatus(apiStatus.dataset.state === 'up' ? 'Evaluando…' : 'Evaluando… (la primera llamada puede tardar un par de segundos)');
+    setStatus(apiStatus.dataset.state === 'up' ? T.evaluating : T.evaluatingCold);
     try {
       const res = await fetch(API + '/api/v1/evaluate', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'Accept-Language': LANG },
         body: JSON.stringify({ config: config.value, requests: reqs }),
       });
       const data = await res.json().catch(() => ({}));
-      apiStatus.dataset.state = 'up';
-      apiStatus.textContent = 'API lista';
+      setApi(true);
       if (res.ok) {
         setStatus('');
         renderReport(data);
         results.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
       } else if (res.status === 400 && data.line) {
         results.replaceChildren();
-        setStatus(`Error de sintaxis en la línea ${data.line}, columna ${data.column}: ${data.detail.replace(/ \(line \d+, column \d+\)$/, '')}`, 'error');
+        setStatus(T.syntax(data.line, data.column, data.detail), 'error');
         goToLine(data.line, data.column);
       } else if (res.status === 429) {
-        setStatus('Demasiadas evaluaciones seguidas. Espera un minuto y vuelve a probar.', 'error');
+        setStatus(T.rateLimited, 'error');
       } else {
         results.replaceChildren();
-        setStatus(data.detail || `La API respondió con un error (${res.status}).`, 'error');
+        setStatus(data.detail || T.apiError(res.status), 'error');
       }
     } catch {
-      apiStatus.dataset.state = 'down';
-      apiStatus.textContent = 'API no disponible';
-      setStatus('No se ha podido contactar con la API. Revisa tu conexión e inténtalo de nuevo.', 'error');
+      setApi(false);
+      setStatus(T.network, 'error');
     } finally {
       runBtn.disabled = false;
     }
@@ -297,9 +376,9 @@ POST /system/console/bundles`,
       const url = `${location.origin}${location.pathname}#${hash}`;
       history.replaceState(null, '', '#' + hash);
       await navigator.clipboard.writeText(url);
-      setStatus('Enlace copiado: incluye tu configuración y tus peticiones.', 'ok');
+      setStatus(T.copied, 'ok');
     } catch {
-      setStatus('No se ha podido copiar el enlace; cópialo de la barra de direcciones.', 'error');
+      setStatus(T.copyFailed, 'error');
     }
   });
 
@@ -310,10 +389,10 @@ POST /system/console/bundles`,
         const state = await decodeState(hash);
         config.value = state.c;
         requests.value = state.r;
-        setStatus('Configuración cargada desde el enlace.', 'ok');
+        setStatus(T.loaded, 'ok');
       } catch {
         loadPreset('publish');
-        setStatus('El enlace no es válido; se ha cargado un ejemplo.', 'error');
+        setStatus(T.badLink, 'error');
       }
     } else {
       loadPreset('publish');
