@@ -11,6 +11,10 @@
   const loadTurnstile = () => {
     if (turnstileRequested) return;
     turnstileRequested = true;
+    // Match the widget to the page theme (which may differ from the OS setting via the toggle).
+    const widget = form.querySelector('.cf-turnstile');
+    const pageTheme = document.documentElement.dataset.theme;
+    if (widget && pageTheme) widget.dataset.theme = pageTheme;
     const s = document.createElement('script');
     s.src = TURNSTILE_SRC;
     s.async = true;
