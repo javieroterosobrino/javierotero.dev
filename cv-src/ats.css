@@ -1,0 +1,17 @@
+/* ATS / AI-friendly CV: single column, standard headings, real text only (no tables, icons,
+   columns or images), so applicant tracking systems and LLMs read it in the right order. */
+@page { size: A4; margin: 16mm 18mm; }
+html, body { margin: 0; padding: 0; }
+body { font: 10.3pt/1.45 Arial, Helvetica, sans-serif; color: #000; }
+h1 { font-size: 18pt; margin: 0; }
+.headline { font-size: 11.5pt; font-weight: bold; margin: 1mm 0 2mm; }
+.contact { margin: 0 0 1mm; }
+h2 { font-size: 11.5pt; text-transform: uppercase; letter-spacing: .04em; margin: 5mm 0 2mm; padding-bottom: .8mm; border-bottom: .3mm solid #000; }
+h3 { font-size: 10.5pt; margin: 3mm 0 .5mm; }
+p { margin: 0 0 1.2mm; }
+ul { margin: 0 0 1mm; padding-left: 5mm; }
+li { margin-bottom: .6mm; }
+.meta { margin: 0 0 1mm; }
+a { color: #000; text-decoration: none; }
+h2, h3 { break-after: avoid; }
+li, p { break-inside: avoid; }

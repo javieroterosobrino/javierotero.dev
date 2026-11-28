@@ -1,0 +1,58 @@
+/* Visual CV: one A4 page, two columns. Printed to PDF by scripts/build-cv.sh (headless Chrome). */
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  width: 210mm; height: 297mm; overflow: hidden;
+  font: 9.4pt/1.42 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: #1a2230; background: #fff;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  display: grid; grid-template-columns: 68mm 1fr;
+}
+a { color: inherit; text-decoration: none; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+
+/* Sidebar */
+.side { background: #1e3a5f; color: #e8eef7; padding: 14mm 8mm 10mm; display: flex; flex-direction: column; gap: 6.5mm; }
+.photo { width: 38mm; height: 38mm; border-radius: 50%; object-fit: cover; align-self: center; border: 1.2mm solid rgba(255,255,255,.9); }
+.side h2 { font-size: 8pt; letter-spacing: .05em; text-transform: uppercase; color: #9cc4f0; margin-bottom: 2.2mm; padding-bottom: 1.2mm; border-bottom: .3mm solid rgba(156,196,240,.35); }
+.contact li { display: flex; flex-direction: column; margin-bottom: 1.8mm; }
+.contact .k { font-size: 7pt; text-transform: uppercase; letter-spacing: .03em; color: #9cc4f0; }
+.contact .v { font-size: 8.8pt; word-break: break-all; }
+.skill-group { margin-bottom: 2.4mm; }
+.skill-group h3 { font-size: 8pt; font-weight: 600; color: #fff; margin-bottom: 1mm; }
+.tags { display: flex; flex-wrap: wrap; gap: 1.1mm; }
+.tags li { font-size: 7.4pt; background: rgba(255,255,255,.1); border: .25mm solid rgba(255,255,255,.2); border-radius: 1.2mm; padding: .5mm 1.6mm; }
+.langs li { display: flex; justify-content: space-between; font-size: 8.8pt; margin-bottom: 1mm; }
+.langs span { color: #9cc4f0; }
+.cert { font-size: 8.8pt; }
+.cert strong { display: block; color: #fff; font-weight: 600; }
+.cert a { color: #9cc4f0; text-decoration: underline; font-size: 8pt; }
+
+/* Main */
+.main { padding: 14mm 12mm 10mm 10mm; display: flex; flex-direction: column; gap: 5mm; }
+.name { font-size: 27pt; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; color: #1e3a5f; }
+.role { font-size: 11.5pt; font-weight: 600; color: #2f6fb3; margin-top: 1.5mm; }
+.main h2 { font-size: 9pt; letter-spacing: .05em; text-transform: uppercase; color: #1e3a5f; margin-bottom: 2.4mm; display: flex; align-items: center; gap: 3mm; }
+.main h2::after { content: ""; flex: 1; height: .3mm; background: #d5dde8; }
+.summary { color: #364152; }
+.job { margin-bottom: 3.6mm; }
+.job:last-child { margin-bottom: 0; }
+.job-head { display: flex; justify-content: space-between; align-items: baseline; gap: 3mm; }
+.job h3 { font-size: 10.4pt; color: #1a2230; }
+.job .company { color: #2f6fb3; }
+.dates { font-size: 8.4pt; color: #5b6677; white-space: nowrap; }
+.job .context { color: #5b6677; font-style: italic; margin: .6mm 0 1.2mm; }
+.bullets li { position: relative; padding-left: 3.4mm; margin-bottom: .7mm; }
+.bullets li::before { content: ""; position: absolute; left: .4mm; top: 1.9mm; width: 1.3mm; height: 1.3mm; border-radius: 50%; background: #2f6fb3; }
+.project { margin-bottom: 2.6mm; }
+.project h3 { font-size: 9.8pt; }
+.project h3 .tech { font-weight: 400; color: #5b6677; font-size: 8.4pt; }
+.project p { color: #364152; }
+.project a { color: #2f6fb3; }
+.edu { margin-bottom: 2.2mm; }
+.edu h3 { font-size: 9.8pt; }
+.edu p { color: #5b6677; }
+.footer-note { margin-top: auto; font-size: 7.6pt; color: #8a94a6; }
+.footer-note a { color: #2f6fb3; }

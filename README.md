@@ -25,3 +25,19 @@ python3 -m http.server 8000
 ## License
 
 The code is MIT-licensed; the personal content (texts and photos) is all rights reserved. See [LICENSE](LICENSE).
+
+## CV downloads
+
+The downloadable CVs in `cv/` are generated from the HTML sources in `cv-src/`:
+
+| Source | Output | For |
+|---|---|---|
+| `visual-{es,en}.html` | `javier-otero-cv-{es,en}.pdf` | People: one designed A4 page |
+| `ats-{es,en}.html` | `javier-otero-cv-ats-{es,en}.pdf` | ATS and AI screening: single column, plain text |
+| `ats-{es,en}.html` | `javier-otero-cv-{es,en}.md` | LLMs and AI agents (also listed in `/llms.txt`) |
+
+Edit the sources, then rebuild (needs Google Chrome, nothing else):
+
+```bash
+python3 scripts/build-cv.py
+```

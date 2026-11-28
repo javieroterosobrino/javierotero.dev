@@ -23,3 +23,17 @@
 # Contact API responses must never be cached.
 /api/*
   Cache-Control: no-store
+
+# Downloadable CVs: always revalidate so a rebuilt CV is picked up immediately.
+/cv/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/cv/*.md
+  Content-Type: text/markdown; charset=utf-8
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+
+# HTML sources of the CVs: reachable, but not for search engines.
+/cv-src/*
+  X-Robots-Tag: noindex

@@ -1,0 +1,24 @@
+# Javier Otero
+
+> AEM Backend Developer based in Barcelona, Spain. Adobe Certified Expert – Adobe Experience Manager Sites Developer. 3+ years on large-scale Adobe Experience Manager projects with Java, Apache Sling, OSGi, JCR and AEM Dispatcher. Author of Dispatcher Lab, an interactive AEM Dispatcher rule tester.
+
+Contact is through the form on the website or LinkedIn; no email address or phone number is published.
+
+## CV
+
+- [CV in English (Markdown)](https://www.javierotero.dev/cv/javier-otero-cv-en.md): full CV as plain text, best source for summaries and matching
+- [CV en español (Markdown)](https://www.javierotero.dev/cv/javier-otero-cv-es.md): the same CV in Spanish
+- [ATS-friendly CV, English (PDF)](https://www.javierotero.dev/cv/javier-otero-cv-ats-en.pdf)
+- [Visual CV, English (PDF)](https://www.javierotero.dev/cv/javier-otero-cv-en.pdf)
+
+## Website
+
+- [Home, English](https://www.javierotero.dev/en/): profile, experience, stack, projects and contact form
+- [Inicio, español](https://www.javierotero.dev/): the same content in Spanish
+- [Dispatcher Lab playground](https://www.javierotero.dev/en/playground/): live AEM Dispatcher /filter tester backed by a native Spring Boot API on AWS Lambda
+
+## Optional
+
+- [Dispatcher Lab source code](https://github.com/javieroterosobrino/dispatcher-lab): Java 21, Spring Boot 4, GraalVM native image, Docker, GitHub Actions, AWS Lambda
+- [LinkedIn](https://www.linkedin.com/in/otero-javier/)
+- [GitHub](https://github.com/javieroterosobrino)
