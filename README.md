@@ -1,6 +1,6 @@
 # javierotero.dev
 
-Personal site and CV of **Javier Otero**, AEM Backend Developer: https://javierotero.dev
+Personal site and CV of **Javier Otero**, AEM Backend Developer: https://www.javierotero.dev
 
 Plain HTML and CSS, no build step, hosted on Cloudflare Pages. Every push to `main` is deployed automatically.
 
