@@ -183,7 +183,9 @@ section { padding: 40px 0; }
 .footer-social { display: flex; gap: 8px; }
 .footer-social .icon-btn { text-decoration: none; }
 .footer-social .icon-btn:hover { border-color: var(--accent-strong); color: var(--accent-strong); }
-.footer-legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; padding-top: 18px; padding-bottom: 32px; border-top: 1px solid var(--border); font-size: .82rem; }
+.footer-legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; padding-top: 18px; padding-bottom: 32px; font-size: .82rem; position: relative; }
+/* Separator aligned with the content, not the padded wrapper. */
+.footer-legal::before { content: ""; position: absolute; top: 0; left: 20px; right: 20px; height: 1px; background: var(--border); }
 .footer-legal p { margin: 0; }
 .footer-legal a { color: var(--muted); }
 .footer-legal a:hover { color: var(--accent-strong); }
