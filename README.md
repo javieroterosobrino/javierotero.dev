@@ -11,7 +11,7 @@ Plain HTML and CSS, no build step, hosted on Cloudflare Pages. Every push to `ma
 | `index.html` | The page (Spanish) with Schema.org `Person` data |
 | `styles.css` | All styles; light/dark themes via CSS custom properties |
 | `theme.js` | Applies the saved theme before first paint and wires the toggle |
-| `assets/` | Photo (WebP + JPEG fallback) and social preview image (`og.jpg`, 1200×630) |
+| `assets/` | Photo (WebP + JPEG fallback) and social preview image (`og-v2.jpg`, 1200×630). Renamed when a photo changes, since `/assets/` is cached for a day |
 | `_headers` | Security headers (strict CSP, HSTS) and caching for Cloudflare Pages |
 | `404.html` | Not-found page, served automatically by Cloudflare Pages |
 
