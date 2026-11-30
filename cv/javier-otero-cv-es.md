@@ -50,9 +50,6 @@ Bloques de EDS, autoría basada en documentos y rendimiento web con JavaScript y
 
 ## Formación
 
-### Grado en Ingeniería de Tecnologías de Telecomunicación — Universidade de Vigo
-Finalizado en 2021 · Mención en Sistemas Electrónicos
-
 ### Ciclo Formativo de Grado Superior (CFGS) en Desarrollo de Aplicaciones Web — IES Teis, Vigo
 
 ## Certificaciones

@@ -50,9 +50,6 @@ EDS blocks, document-based authoring and web performance with JavaScript and CSS
 
 ## Education
 
-### Bachelor of Engineering in Telecommunication Technologies — Universidade de Vigo
-Completed 2021 · Specialisation in Electronic Systems
-
 ### Higher Technical Diploma in Web Application Development — IES Teis, Vigo, Spain
 
 ## Certifications
