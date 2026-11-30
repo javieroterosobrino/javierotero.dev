@@ -66,8 +66,11 @@ ul { margin: 0; padding: 0; }
 
 /* Hero */
 .hero { padding: 64px 0 48px; }
-.hero .wrap { display: grid; grid-template-columns: auto 1fr; gap: 40px; align-items: center; }
-.avatar { width: 168px; height: 168px; border-radius: 50%; object-fit: cover; border: 4px solid var(--surface); box-shadow: var(--shadow); background: var(--accent-soft); }
+.hero .wrap { display: grid; grid-template-columns: auto 1fr; gap: 52px; align-items: center; }
+/* Portrait: open 4:5 crop with rounded corners and an offset accent frame behind it. */
+.portrait { position: relative; display: block; width: 220px; margin: 0 14px 14px 0; }
+.portrait::before { content: ""; position: absolute; inset: 14px -14px -14px 14px; border-radius: 22px; border: 2px solid color-mix(in srgb, var(--accent-strong) 55%, transparent); background: var(--accent-soft); z-index: 0; }
+.avatar { position: relative; z-index: 1; display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 20px; box-shadow: 0 10px 30px rgb(16 24 40 / .14); background: var(--accent-soft); }
 .status { display: inline-flex; align-items: center; gap: 8px; font-size: .85rem; font-weight: 600; color: var(--ok); background: var(--ok-soft); padding: 4px 12px; border-radius: 999px; margin-bottom: 14px; }
 .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .hero h1 { font-size: clamp(2.2rem, 5vw, 3.2rem); letter-spacing: -.03em; }
@@ -91,7 +94,9 @@ ul { margin: 0; padding: 0; }
 @media (max-width: 720px) {
   .hero { padding: 40px 0 24px; }
   .hero .wrap { grid-template-columns: 1fr; gap: 24px; }
-  .avatar { width: 128px; height: 128px; }
+  .portrait { width: 150px; margin: 0 10px 10px 0; }
+  .portrait::before { inset: 10px -10px -10px 10px; border-radius: 16px; }
+  .avatar { border-radius: 14px; }
 }
 
 /* Sections */
